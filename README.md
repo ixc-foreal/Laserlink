@@ -39,6 +39,26 @@ The prototype uses:
 
 Use compatible firmware on both ESP32 boards. The desktop applications alone do not perform the optical decoding; that work is handled by the receiver hardware and firmware.
 
+## USB-to-serial driver (Windows)
+
+Each computer must be able to recognize its connected ESP32 as a serial (COM) port. Windows may install the required USB-to-serial driver automatically. If the board does not appear as a COM port, install the driver that matches the USB-to-UART chip on that ESP32 development board.
+
+Common USB-to-UART chips and their official Windows driver pages:
+
+- **CP210x / CP2102:** [Silicon Labs CP210x USB-to-UART VCP drivers](https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers)
+- **CH340 / CH341:** [WCH CH340/CH341 Windows driver](https://www.wch-ic.com/downloads/CH341SER_EXE.html)
+
+To identify the chip in Windows:
+
+1. Connect the ESP32 board to the computer using a USB data cable.
+2. Open Device Manager.
+3. Check **Ports (COM & LPT)** and **Other devices**.
+4. Look for a device name such as **Silicon Labs CP210x USB to UART Bridge** or **USB-SERIAL CH340**.
+5. Install the matching driver from the official manufacturer page if Windows has not installed it already.
+6. Reconnect the board and check that it appears under **Ports (COM & LPT)** with a COM number.
+
+Repeat this for both computers/ESP32 boards. Select the COM port shown by Windows in the corresponding LASERLINK application. The exact driver depends on the USB-to-UART chip fitted to the board; do not install a driver based only on the ESP32 processor name.
+
 ## Run from source
 
 Clone the repository:
