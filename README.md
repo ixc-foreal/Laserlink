@@ -31,11 +31,19 @@ The sender and receiver computers do not need a direct network connection to exc
 
 The prototype uses:
 
-- Two ESP32 development boards
-- A laser transmitter module/circuit
-- An optical receiver or light-sensor module
-- USB connections from each ESP32 to its computer
-- Appropriate wiring and power supplies
+| Quantity | Component |
+| ---: | --- |
+| 2 | ESP32 development boards |
+| 1 | 5 V DC, 650 nm laser module |
+| 1 | Optical receiver module |
+| 2 | Breadboards |
+| 1 | 2N2222A transistor |
+| 1 | 10 kΩ resistor |
+| As required | Jumper wires |
+| 2 | PCs (one sender computer and one receiver computer) |
+| 2 | USB data cables, one for each ESP32 |
+
+**Prototype power note:** Although the laser module is labelled/rated for 5 V, the described prototype wiring connected its positive terminal to the ESP32 3.3 V pin during testing. This records the tested arrangement; it does not establish that 3.3 V is the manufacturer's recommended operating voltage or that every 5 V laser module will operate safely or reliably that way. Check the exact module datasheet and supply requirements before reproducing the circuit. Do not exceed the module's rated voltage or current.
 
 Use compatible firmware on both ESP32 boards. The desktop applications alone do not perform the optical decoding; that work is handled by the receiver hardware and firmware.
 
