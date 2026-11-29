@@ -43,9 +43,41 @@ Use compatible firmware on both ESP32 boards. The desktop applications alone do 
 
 Both ESP32 boards must be programmed with firmware compatible with the LASERLINK desktop applications and with each other.
 
-The firmware source files and a verified, board-specific wiring diagram are not currently included in this repository. Do not guess wiring connections or GPIO assignments from the general architecture above. Use the firmware and wiring details for the exact hardware revision being used. This section should be updated with the transmitter firmware, receiver firmware, flashing instructions, and a wiring diagram before treating the repository as a complete hardware build guide.
+The following connections document the working prototype wiring described for this build. The breadboard row numbers refer to the positions used in that prototype; use the same physical layout when reproducing it.
 
-When firmware files and instructions are added, the flashing guide should identify the required board type, USB port, upload settings, and any required libraries. Confirm the correct board and pin connections before powering the circuit.
+### Receiver wiring
+
+The optical receiver module connects to the receiver ESP32 as follows:
+
+| ESP32 / breadboard connection | Receiver module pin |
+| --- | --- |
+| ESP32 3.3V power rail | VCC |
+| ESP32 GND ground rail | GND |
+| ESP32 GPIO4 (through the breadboard signal row) | OUT |
+
+The receiver module has two onboard 10 kΩ resistors. No additional external resistor is used in this working setup.
+
+### Transmitter wiring
+
+The transmitter uses an ESP32, a 2N2222A transistor, a 10 kΩ resistor, and a laser module. With the flat face of the transistor facing you, the prototype connections were recorded as:
+
+| Breadboard row | Connection |
+| ---: | --- |
+| 10 | ESP32 GND and the transistor's first pin |
+| 11 | Transistor's middle pin and one end of the 10 kΩ resistor |
+| 12 | Transistor's last pin and the laser's negative (−) terminal |
+| 15 | ESP32 GPIO5 (D5) and the other end of the 10 kΩ resistor |
+| 20 | ESP32 3.3V and the laser's positive (+) terminal |
+
+In this arrangement, GPIO5 drives the transistor through the 10 kΩ resistor, while the transistor switches the laser's negative connection.
+
+**Transistor pinout warning:** The table records the physical pin positions used in this prototype, not a universal 2N2222A pinout. Pin arrangements can differ between transistor manufacturers and package variants. Before wiring or powering the circuit, identify the emitter, base, and collector from the datasheet for the exact transistor part being used. Do not assume that the first, middle, and last pins have the same functions on every 2N2222A.
+
+### Firmware and flashing
+
+The firmware source files and flashing instructions are not currently included in this repository. Use firmware compatible with the LASERLINK desktop applications and with each other. When firmware files are added, the flashing guide should identify the required board type, USB port, upload settings, and any required libraries.
+
+Confirm the correct board, module voltage, and transistor pinout before powering the circuit. ESP32 GPIO pins are not 5 V tolerant.
 
 ## USB-to-serial driver (Windows)
 
