@@ -39,6 +39,14 @@ The prototype uses:
 
 Use compatible firmware on both ESP32 boards. The desktop applications alone do not perform the optical decoding; that work is handled by the receiver hardware and firmware.
 
+## ESP32 firmware and wiring
+
+Both ESP32 boards must be programmed with firmware compatible with the LASERLINK desktop applications and with each other.
+
+The firmware source files and a verified, board-specific wiring diagram are not currently included in this repository. Do not guess wiring connections or GPIO assignments from the general architecture above. Use the firmware and wiring details for the exact hardware revision being used. This section should be updated with the transmitter firmware, receiver firmware, flashing instructions, and a wiring diagram before treating the repository as a complete hardware build guide.
+
+When firmware files and instructions are added, the flashing guide should identify the required board type, USB port, upload settings, and any required libraries. Confirm the correct board and pin connections before powering the circuit.
+
 ## USB-to-serial driver (Windows)
 
 Each computer must be able to recognize its connected ESP32 as a serial (COM) port. Windows may install the required USB-to-serial driver automatically. If the board does not appear as a COM port, install the driver that matches the USB-to-UART chip on that ESP32 development board.
@@ -90,7 +98,7 @@ Keep `laserlink.ico` alongside the applications when running from source if you 
 
 ## Windows executable builds
 
-Prebuilt Windows applications are intended to be distributed through the repository's **GitHub Releases** page when a release is published.
+Prebuilt Windows applications are available through the repository's [GitHub Releases](https://github.com/ixc-foreal/Laserlink/releases) page.
 
 To build the applications from source, install PyInstaller and the project dependencies:
 
@@ -113,6 +121,17 @@ py -m PyInstaller --clean --noconfirm --onefile --windowed --icon=laserlink.ico 
 
 The executables are created in the `dist` directory.
 
+### First-time setup on Windows
+
+1. Download the sender and receiver executables from the [GitHub Releases](https://github.com/ixc-foreal/Laserlink/releases) page.
+2. Connect each ESP32 board to its respective computer using a USB data cable.
+3. Install the matching USB-to-serial driver if Windows does not recognize the board as a COM port.
+4. Confirm that both ESP32 boards have compatible firmware installed.
+5. Open the sender and receiver applications, select the correct COM ports, and connect.
+6. Align the optical transmitter with the receiver sensor before starting a transfer.
+
+The desktop applications are packaged as Windows executables, so Python is not required to run those builds. The USB-to-serial driver and compatible ESP32 firmware are still required. A clean installation test on a separate Windows PC has not yet been documented for this release; compatibility on every Windows configuration is not guaranteed.
+
 ## Basic usage
 
 1. Connect the sender ESP32 to the sender computer over USB.
@@ -125,6 +144,35 @@ The executables are created in the `dist` directory.
 
 The sender and receiver must use compatible firmware and matching serial/transmission settings. Follow the firmware configuration used by your hardware build.
 
+## Troubleshooting
+
+### ESP32 does not appear as a COM port
+
+- Confirm that the USB cable supports data; charge-only cables cannot provide a serial connection.
+- Try another USB port and reconnect the board.
+- Open Windows Device Manager and check **Ports (COM & LPT)** and **Other devices**.
+- Identify the USB-to-UART chip and install its matching driver using the links in the driver section above.
+- Disconnect and reconnect the board, then check whether a COM port appears.
+
+### The application cannot connect to the selected COM port
+
+- Confirm that the selected COM number matches the ESP32 in Device Manager.
+- Close other programs or serial monitors that may already be using that COM port.
+- Reconnect the ESP32 and restart the application if the port has changed.
+- Check that the board is powered and that its USB data connection is stable.
+
+### No data is received or a transfer fails
+
+- Confirm that both ESP32 boards are powered and running compatible firmware.
+- Check that the sender and receiver applications are connected to the correct COM ports.
+- Verify that the optical transmitter is aimed toward the receiver sensor and that the optical path is not obstructed.
+- Check the wiring and power connections against the diagram for your exact hardware revision.
+- Reduce strong ambient light interference and realign the transmitter and receiver.
+- Confirm that both sides use matching firmware and serial/transmission settings.
+- Try a small text transfer first to check the link before attempting larger media files.
+
+If the issue continues, record the application version, ESP32 board type, USB-to-UART chip, COM port, and any error message when reporting the problem.
+
 ## Repository files
 
 | File | Purpose |
@@ -136,7 +184,7 @@ The sender and receiver must use compatible firmware and matching serial/transmi
 
 ## Releases
 
-Downloadable Windows builds will be published on the [GitHub Releases page](https://github.com/ixc-foreal/Laserlink/releases). Check the release notes for the included features and version-specific requirements.
+Downloadable Windows builds are available on the [GitHub Releases page](https://github.com/ixc-foreal/Laserlink/releases). Check the release notes for the included features and version-specific requirements.
 
 ## Safety
 
