@@ -1,41 +1,43 @@
 # LASERLINK
 
-### Optical data transmission using a laser and ESP32
+### ESP32-based optical data transmission using a laser
 
-LASERLINK is an experimental optical communication project. Its desktop sender application communicates with an ESP32 over USB serial and provides a visual preview of the data being transmitted.
+LASERLINK is an experimental free-space optical communication project. It sends data between two computers through an optical link using a laser transmitter, an optical receiver, and two ESP32 boards. The computers communicate with their respective ESP32 boards over USB serial; the data link between the two sides is optical.
 
-## Current sender application
+## Features
 
-The current sender is **`laser_sender.py`**. It uses Python's built-in Tkinter GUI toolkit and PySerial.
+- Send typed text between the sender and receiver applications
+- Transfer image files
+- Transfer GIF animations
+- Separate Windows desktop applications for sending and receiving
+- USB serial communication between each desktop application and its ESP32
+- Packet-based transfer and reconstruction for supported media
+- CRC32 integrity checking for image transfers
+- Serial-port selection and connection status in the desktop applications
+- Visual feedback and incoming-media preview in the receiver application
 
-Features:
-- Detect and select available serial ports
-- Connect to an ESP32 over USB serial
-- Set the transmission speed
-- Send typed text
-- Send the contents of a selected file
-- Manually switch the laser output on or off and run a test blink
-- Preview the hardware path, transmitted bits, and recent signal activity
-- Reconnect when the USB serial connection is lost
+LASERLINK is an experimental prototype. Actual performance depends on the optical components, alignment, ambient light, firmware configuration, and transmission settings. It is not a replacement for a production networking or communication system.
 
-The matching receiver application is **`laser_receiver.py`**. It uses the same Tkinter theme and hardware-visualisation style, listens for decoded data from a receiver ESP32 over USB serial, displays incoming text, tracks received bytes and characters, and can save received text to a file. Its **Insert demo data** button tests the desktop interface locally; demo text is not received over the laser.
+## System architecture
 
-The earlier **`laserlink.py`** CustomTkinter application is retained in the repository as the previous interface.
+The system has two sides:
 
-## Requirements
+1. **Sender:** Sender desktop app → USB serial → Sender ESP32 → laser transmitter
+2. **Receiver:** Optical receiver/sensor → Receiver ESP32 → USB serial → Receiver desktop app
 
-- Windows, for the packaged executable instructions below
-- Python 3.10 or newer
-- An ESP32 configured with firmware that understands the sender's serial command protocol
-- A compatible laser transmitter circuit
+The sender and receiver computers do not need a direct network connection to exchange data. The optical path carries the transmission between the hardware endpoints.
 
-Install the Python dependency:
+## Hardware
 
-```bash
-python -m pip install -r requirements.txt
-```
+The prototype uses:
 
-Tkinter is included with most standard Windows Python installations. PySerial is installed through `requirements.txt`.
+- Two ESP32 development boards
+- A laser transmitter module/circuit
+- An optical receiver or light-sensor module
+- USB connections from each ESP32 to its computer
+- Appropriate wiring and power supplies
+
+Use compatible firmware on both ESP32 boards. The desktop applications alone do not perform the optical decoding; that work is handled by the receiver hardware and firmware.
 
 ## Run from source
 
@@ -46,75 +48,79 @@ git clone https://github.com/ixc-foreal/Laserlink.git
 cd Laserlink
 ```
 
-Install dependencies and launch the current sender:
+Install the Python dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
+```
+
+Launch the sender:
+
+```bash
 python laser_sender.py
 ```
 
-Launch the receiver separately with:
+Launch the receiver on the other computer:
 
 ```bash
 python laser_receiver.py
 ```
 
-Keep `laserlink.ico` in the same folder as both current applications; they use it for their window icon.
+Keep `laserlink.ico` alongside the applications when running from source if you want the custom window icon.
 
-## Build a Windows executable
+## Windows executable builds
 
-Install PyInstaller:
+Prebuilt Windows applications are intended to be distributed through the repository's **GitHub Releases** page when a release is published.
+
+To build the applications from source, install PyInstaller and the project dependencies:
 
 ```bash
-python -m pip install pyinstaller
+py -m pip install -r requirements.txt
+py -m pip install pyinstaller
 ```
 
-From the project folder, build the standalone executable:
+Build the sender:
 
 ```bash
 py -m PyInstaller --clean --noconfirm --onefile --windowed --icon=laserlink.ico --add-data "laserlink.ico;." --name=LASERLINK-Sender laser_sender.py
 ```
 
-The sender executable will be created at `dist\LASERLINK-Sender.exe`. Build the receiver with:
+Build the receiver:
 
 ```bash
 py -m PyInstaller --clean --noconfirm --onefile --windowed --icon=laserlink.ico --add-data "laserlink.ico;." --name=LASERLINK-Receiver laser_receiver.py
 ```
 
-This creates `dist\LASERLINK-Receiver.exe`. The `--add-data` option bundles the icon so each application can find it when running as a PyInstaller executable.
+The executables are created in the `dist` directory.
 
 ## Basic usage
 
-1. Connect the ESP32 to the computer over USB.
-2. Open LASERLINK Sender.
-3. Select the ESP32 serial port. The app attempts to preselect a CP210x port when one is detected.
-4. Click **Connect**.
-5. Choose a transmission speed.
-6. Enter a message and click **Send**, or use **Send file** to transmit a file's contents.
-7. Use the signal preview and history area to observe the sender activity.
+1. Connect the sender ESP32 to the sender computer over USB.
+2. Connect the receiver ESP32 to the receiver computer over USB.
+3. Open the LASERLINK Sender and LASERLINK Receiver applications.
+4. Select the correct serial port in each application and connect.
+5. Align the optical transmitter with the receiver sensor.
+6. Select the supported data type and send from the sender application.
+7. Check the receiver preview and save the received content.
 
-The sender and receiver desktop applications require compatible ESP32 firmware. The receiver application expects the receiver ESP32 to send decoded text bytes over USB serial at 115200 baud. The optical decoding itself must be implemented on the receiver ESP32. Until that hardware and firmware are available, use **Insert demo data** only to test the receiver interface.
+The sender and receiver must use compatible firmware and matching serial/transmission settings. Follow the firmware configuration used by your hardware build.
 
 ## Repository files
 
 | File | Purpose |
 | --- | --- |
-| `laser_sender.py` | Tkinter sender application |
-| `laser_receiver.py` | Matching Tkinter receiver application |
-| `laserlink.py` | Previous CustomTkinter application |
-| `laserlink.ico` | Windows application icon |
-| `laserlink_icon.png` | Project icon image |
-| `requirements.txt` | Python package dependencies |
+| `laser_sender.py` | Sender desktop application |
+| `laser_receiver.py` | Receiver desktop application |
+| `laserlink.ico` | Application icon |
+| `requirements.txt` | Python dependencies |
 
 ## Releases
 
-See [GitHub Releases](https://github.com/ixc-foreal/Laserlink/releases) for downloadable builds.
-
-The existing `v1.0.0` release is preserved. The updated sender source is in the repository; a new `v1.1.0` executable release should be published after the updated build has been tested with the ESP32 hardware.
+Downloadable Windows builds will be published on the [GitHub Releases page](https://github.com/ixc-foreal/Laserlink/releases). Check the release notes for the included features and version-specific requirements.
 
 ## Safety
 
-Never point a laser toward a person's or animal's eyes, vehicles, aircraft, or reflective surfaces. Use an appropriate low-power module and follow its safety documentation.
+Never point a laser toward a person's or animal's eyes, vehicles, aircraft, or reflective surfaces. Use an appropriate low-power module, keep the beam directed toward the receiver, and follow the laser module's safety documentation. Also verify the receiver module's output voltage before connecting it to an ESP32 GPIO; ESP32 GPIO pins are not 5 V tolerant.
 
 ---
 
